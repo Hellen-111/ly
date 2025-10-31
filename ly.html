@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>刘总的赞美墙</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF69B4', // 粉色
+                        secondary: '#9370DB', // 紫色
+                        accent: '#FFB6C1', // 浅粉色
+                        light: '#FFF0F5', // 超浅粉色
+                        dark: '#4B0082', // 深紫色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-in': 'bounceIn 0.5s ease-out forwards',
+                        'float': 'float 3s ease-in-out infinite',
+                        'heart-beat': 'heartBeat 1.5s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        bounceIn: {
+                            '0%': { transform: 'scale(0)', opacity: '0' },
+                            '60%': { transform: 'scale(1.1)', opacity: '1' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        heartBeat: {
+                            '0%': { transform: 'scale(1)' },
+                            '14%': { transform: 'scale(1.3)' },
+                            '28%': { transform: 'scale(1)' },
+                            '42%': { transform: 'scale(1.3)' },
+                            '70%': { transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            }
+            .popup-shadow {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.7);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+        }
+
+        body {
+            background-image: radial-gradient(circle at 10% 20%, rgba(255, 105, 180, 0.1) 0%, rgba(147, 112, 219, 0.1) 90%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .popup {
+            position: absolute;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            z-index: 10;
+            animation: bounceIn 0.5s ease-out forwards;
+            touch-action: none; /* 防止触摸设备上的默认行为 */
+        }
+
+        .popup:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .popup.dragging {
+            z-index: 100;
+            opacity: 0.9;
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            font-size: 14px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .popup-close:hover {
+            opacity: 1;
+        }
+
+        .popup-content {
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .popup-extra {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            opacity: 0;
+            height: 0;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .popup.active .popup-extra {
+            opacity: 1;
+            height: auto;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .launch-button {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .launch-button:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .launch-button:active:after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            animation: confetti-fall 5s ease-in-out infinite;
+            z-index: 1000;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 爱心形状的动画 */
+        @keyframes formHeart {
+            0% {
+                transform: scale(1) translate(0, 0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .forming-heart {
+            transition: all 0.5s cubic ease-out;
+        }
+        
+        .heart-container {
+            animation: heartBeat 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="font-sans">
+    <div class="container mx-auto px-4 py-8 md:py-16 flex flex flex-col items-center justify-center min-h-screen">
+        <!-- 标题区域 -->
+        <div class="text-center mb-8 md:mb-16">
+            <h1 class="text-4xl md:text-6xl font-bold text-primary mb-4 text-shadow animate-float">赞美刘总的所有词汇</h1>
+            <p class="text-lg md:text-xl text-gray-600 mb-6">小袁帮你点了</p>
+            
+            <!-- 启动按钮 -->
+            <button id="launchButton" class="launch-button bg-gradient-to-r from-primary to-secondary text-white font-bold py-3 px-8 rounded-full text-lg md:text-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all">
+                <i class="fa fa fa-heart mr-2"></i>go go go !!!
+            </button>
+            
+            <!-- 重置按钮 -->
+            <button id="resetButton" class="mt-4 bg-white text-primary font-bold py-2 px-6 rounded-full text-base shadow hover:shadow-md transform hover:scale-105 transition-all hidden">
+                <i class="fa fa-refresh mr-2"></i>one more time  再来一次
+            </button>
+            
+            <!-- 爱心按钮 -->
+            <button id="heartButton" class="mt-4 bg-gradient-to-r from-red-500 to-pink-500 text-white font-bold py-2 px-6 rounded-full text-base shadow hover:shadow-md transform hover:scale-105 transition-all hidden">
+                <i class="fa fa-heart mr-2"></i>组成爱心
+            </button>
+        </div>
+        
+        <!-- 弹窗容器 -->
+        <div id="popupContainer" class="relative w-full h-[400px] md:h-[500px] border border-pink-100 rounded-2xl overflow-hidden glass-effect mb-8">
+            <!-- 弹窗将在这里动态生成 -->
+        </div>
+        
+        <!-- 说明文字 -->
+        <div class="text-center text-gray-500 text-sm md:text-base max-w-md">
+            <p>提示：点击弹窗可以查看更多赞美，拖拽弹窗可以移动位置</p>
+            <p>寻找那个<span class="text-yellow-500 font-bold">闪耀的"迷人"</span>弹窗，点击它有惊喜哦！</p>
+            <p id="clickCounter" class="mt-2">已点击: 0</p>
+        </div>
+    </div>
+
+    <script>
+        // 赞美词语列表
+        const praiseWords = [
+            { word: "漂亮", extra: "你的笑容像阳光一样灿烂" },
+            { word: "大方", extra: "举止优雅，气质非凡" },
+            { word: "聪慧", extra: "冰雪聪明，见解独到" },
+            { word: "善良", extra: "心地善良，乐于助人" },
+            { word: "温柔", extra: "温柔体贴，善解人意" },
+            { word: "可爱", extra: "活泼可爱，讨人喜欢" },
+            { word: "迷人", extra: "魅力四射，光彩照人" },
+            { word: "优雅", extra: "气质优雅，风度翩翩" },
+            { word: "坚强", extra: "内心强大，永不言弃" },
+            { word: "乐观", extra: "积极乐观，充满正能量" },
+            { word: "努力", extra: "勤奋努力，追求卓越" },
+            { word: "真诚", extra: "待人真诚，表里如一" },
+            { word: "勇敢", extra: "勇敢无畏，勇往直前" },
+            { word: "智慧", extra: "聪明睿智，思维敏捷" },
+            { word: "美丽", extra: "容貌秀丽，气质不凡" },
+            { word: "热情", extra: "热情似火，温暖他人" },
+            { word: "幽默", extra: "风趣幽默，笑点十足" },
+            { word: "才华", extra: "才华横溢，多才多艺" },
+            { word: "善良", extra: "心地善良，有同情心" },
+            { word: "自信", extra: "自信满满，魅力十足" },
+            { word: "温柔", extra: "柔情似水，温柔体贴" },
+            { word: "大方", extra: "慷慨大方，不拘小节" },
+            { word: "细心", extra: "心思细腻，体贴入微" },
+            { word: "耐心", extra: "耐心细致，善于倾听" },
+            { word: "乐观", extra: "乐观向上，积极进取" }
+        ];
+
+        // 颜色列表
+        const colors = [
+            'bg-primary text-white',
+            'bg-secondary text-white',
+            'bg-accent text-dark',
+            'bg-light text-dark',
+            'bg-white text-primary border border-primary',
+            'bg-white text-secondary border border-secondary',
+            'bg-gradient-to-r from-primary to-secondary text-white',
+            'bg-gradient-to-r from-accent to-light text-dark'
+        ];
+
+        // 获取DOM元素
+        const launchButton = document.getElementById('launchButton');
+        const resetButton = document.getElementById('resetButton');
+        const heartButton = document.getElementById('heartButton');
+        const popupContainer = document.getElementById('popupContainer');
+        const clickCounter = document.getElementById('clickCounter');
+
+        // 点击计数和状态
+        let clickCount = 0;
+        let activePopups = [];
+        let savedPopupPositions = [];
+        let isSpecialFormed = false;
+
+        // 创建弹窗
+        function createPopup(wordData, x, y) {
+            const popup = document.createElement('div');
+            const colorClass = colors[Math.floor(Math.random() * colors.length)];
+            
+            popup.className = `popup ${colorClass} popup-shadow`;
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            popup.dataset.word = wordData.word;
+            
+            popup.innerHTML = `
+                <span class="popup-close">&times;</span>
+                <div class="popup-content">${wordData.word}</div>
+                <div class="popup-extra">${wordData.extra}</div>
+            `;
+            
+            // 添加点击事件
+            popup.addEventListener('click', function(e) {
+                if (!e.target.classList.contains('popup-close')) {
+                    this.classList.toggle('active');
+                    
+                    // 如果弹窗被激活，增加点击计数
+                    if (this.classList.contains('active')) {
+                        // 检查是否已经计算过这个弹窗
+                        if (!activePopups.includes(this)) {
+                            activePopups.push(this);
+                            clickCount++;
+                            updateClickCounter();
+                        }
+                        
+                        // 如果是"迷人"弹窗，触发满屏爱心效果和特定形状排列
+                        if (this.dataset.word === '迷人') {
+                            createHearts();
+                            
+                            // 延迟一秒后组成特定形状
+                            setTimeout(() => {
+                                formSpecialShape();
+                            }, 1000);
+                        }
+                    }
+                }
+            });
+            
+            // 添加关闭事件
+            popup.querySelector('.popup-close').addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                // 如果弹窗是激活状态，减少点击计数
+                if (popup.classList.contains('active')) {
+                    const index = activePopups.indexOf(popup);
+                    if (index !== -1) {
+                        activePopups.splice(index, 1);
+                        clickCount--;
+                        updateClickCounter();
+                    }
+                }
+                
+                popup.style.opacity = '0';
+                setTimeout(() => {
+                    popup.remove();
+                }, 300);
+            });
+            
+            // 添加拖拽功能
+            makeDraggable(popup);
+            
+            return popup;
+        }
+
+        // 更新点击计数器显示
+        function updateClickCounter() {
+            clickCounter.textContent = `已点击: ${clickCount}`;
+        }
+
+        // 创建满屏爱心效果
+        function createHearts() {
+            const heartContainer = document.body;
+            
+            for (let i = 0; i < 100; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '💗';
+                heart.style.position = 'fixed';
+                heart.style.fontSize = `${Math.random() * 20 + 10}px`;
+                heart.style.left = `${Math.random() * 100}vw`;
+                heart.style.top = `${Math.random() * 100}vh`;
+                heart.style.opacity = '0';
+                heart.style.animation = `heart-animation ${Math.random() * 3 + 2}s ease-in-out`;
+                heart.style.zIndex = '1000';
+                
+                heartContainer.appendChild(heart);
+                
+                // 动画结束后移除
+                setTimeout(() => {
+                    heart.remove();
+                }, 5000);
+            }
+            
+            // 添加动画样式
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes heart-animation {
+                    0% {
+                        transform: translateY(0) rotate(0deg);
+                        opacity: 1;
+                    }
+                    100% {
+                        transform: translateY(-100vh) rotate(720deg);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // 保存当前弹窗位置
+        function savePopupPositions() {
+            const popups = document.querySelectorAll('.popup');
+            savedPopupPositions = [];
+            
+            popups.forEach(popup => {
+                savedPopupPositions.push({
+                    word: popup.dataset.word,
+                    left: parseFloat(popup.style.left),
+                    top: parseFloat(popup.style.top),
+                    width: popup.offsetWidth,
+                    height: popup.offsetHeight,
+                    scale: getComputedStyle(popup).transform
+                });
+            });
+        }
+        
+        // 将弹窗排列成特定形状
+        function formSpecialShape() {
+            if (isSpecialFormed) return;
+            
+            const popups = document.querySelectorAll('.popup');
+            if (popups.length === 0) return;
+            
+            // 获取容器尺寸
+            const containerRect = popupContainer.getBoundingClientRect();
+            const containerWidth = containerRect.width;
+            const containerHeight = containerRect.height;
+            
+            // 定义特定形状的点坐标 - 根据当前截图中的位置
+            const specialPoints = [
+                { x: 704.15, y: 130.483 },   // 温柔
+                { x: 421.233, y: 56.2 },     // 大方
+                { x: 650.783, y: 56.9167 },  // 可爱
+                { x: 538.383, y: 16.9167 },  // 漂亮
+                { x: 551.467, y: 339 },      // 聪慧
+                { x: 287.783, y: 340.75 },   // 善良
+                { x: 407.317, y: 183.55 },   // 迷人
+                { x: 232.617, y: 278.4 },    // 优雅
+                { x: 286.95, y: 16.4 },      // 乐观
+                { x: 619.25, y: 264.233 },   // 智慧
+                { x: 183.933, y: 196.6 },    // 勇敢
+                { x: 411.967, y: 415.783 },  // 努力
+                { x: 157.317, y: 123.2 },    // 美丽
+                { x: 203, y: 56.85 },        // 热情
+                { x: 659.783, y: 198.183 }   // 坚强
+            ];
+            
+            // 如果保存的位置不为空，使用保存的位置
+            if (savedPopupPositions.length > 0) {
+                // 移动弹窗到保存的位置
+                popups.forEach((popup, index) => {
+                    if (index < savedPopupPositions.length) {
+                        const position = savedPopupPositions[index];
+                        
+                        // 添加动画类
+                        popup.classList.add('forming-heart');
+                        
+                        // 设置初始缩放和位置
+                        popup.style.transform = 'scale(0.8)';
+                        popup.style.opacity = '0.3';
+                        
+                        // 设置目标位置 - 使用更平滑的动画
+                        setTimeout(() => {
+                            popup.style.left = `${position.left}px`;
+                            popup.style.top = `${position.top}px`;
+                            popup.style.transform = position.scale;
+                            popup.style.opacity = '1';
+                            
+                            // 添加心跳动画效果
+                            if (Math.random() > 0.6) {
+                                setTimeout(() => {
+                                    popup.style.transform = 'scale(1.2)';
+                                    setTimeout(() => {
+                                        popup.style.transform = position.scale;
+                                    }, 200);
+                                }, 500 + index * 40);
+                            }
+                        }, 50 + index * 20);
+                    }
+                });
+            } else {
+                // 如果没有保存的位置，使用预设的特定形状
+                // 确保点的数量与弹窗数量匹配
+                let points = [...specialPoints];
+                
+                // 如果弹窗数量少于预设点数量，使用前n个点
+                if (popups.length < points.length) {
+                    points = points.slice(0, popups.length);
+                } 
+                // 如果弹窗数量多于预设点数量，添加额外的随机点
+                else if (popups.length > points.length) {
+                    const extraPoints = generateExtraPoints(containerWidth, containerHeight, popups.length - points.length);
+                    points = [...points, ...extraPoints];
+                }
+                
+                // 移动弹窗到特定位置
+                popups.forEach((popup, index) => {
+                    if (index < points.length) {
+                        const point = points[index];
+                        
+                        // 添加动画类
+                        popup.classList.add('forming-heart');
+                        
+                        // 设置初始缩放和位置
+                        popup.style.transform = 'scale(0.8)';
+                        popup.style.opacity = '0.3';
+                        
+                        // 设置目标位置 - 使用更平滑的动画
+                        setTimeout(() => {
+                            popup.style.left = `${point.x}px`;
+                            popup.style.top = `${point.y}px`;
+                            popup.style.transform = 'scale(1)';
+                            popup.style.opacity = '1';
+                            
+                            // 添加心跳动画效果
+                            if (Math.random() > 0.6) {
+                                setTimeout(() => {
+                                    popup.style.transform = 'scale(1.2)';
+                                    setTimeout(() => {
+                                        popup.style.transform = 'scale(1)';
+                                    }, 200);
+                                }, 500 + index * 40);
+                            }
+                        }, 50 + index * 20);
+                    }
+                });
+            }
+            
+            // 创建彩色纸屑效果
+            createConfetti();
+            
+            // 更新状态
+            isSpecialFormed = true;
+            
+            // 添加整体脉动效果
+            popupContainer.classList.add('animate-heart-beat');
+        }
+        
+        // 生成额外的随机点
+        function generateExtraPoints(containerWidth, containerHeight, count) {
+            const points = [];
+            
+            for (let i = 0; i < count; i++) {
+                points.push({
+                    x: Math.random() * (containerWidth - 100) + 50,
+                    y: Math.random() * (containerHeight - 100) + 50
+                });
+            }
+            
+            return points;
+        }
+
+        // 拖拽功能 - 修复版
+        function makeDraggable(element) {
+            let offsetX, offsetY;
+            let isDragging = false;
+            
+            // 使用鼠标按下和触摸开始事件
+            element.addEventListener('mousedown', startDrag);
+            element.addEventListener('touchstart', startDrag, { passive: false });
+            
+            function startDrag(e) {
+                // 如果点击的是关闭按钮，不启动拖拽
+                if (e.target.classList.contains('popup-close')) return;
+                
+                e.preventDefault();
+                
+                // 阻止事件冒泡
+                e.stopPropagation();
+                
+                // 记录鼠标/触摸点与元素的偏移
+                if (e.type === 'mousedown') {
+                    offsetX = e.clientX - element.getBoundingClientRect().left;
+                    offsetY = e.clientY - element.getBoundingClientRect().top;
+                    
+                    // 添加鼠标移动和释放事件
+                    document.addEventListener('mousemove', drag);
+                    document.addEventListener('mouseup', stopDrag);
+                    document.addEventListener('mouseleave', stopDrag);
+                } else if (e.type === 'touchstart') {
+                    const touch = e.touches[0];
+                    offsetX = touch.clientX - element.getBoundingClientRect().left;
+                    offsetY = touch.clientY - element.getBoundingClientRect().top;
+                    
+                    // 添加触摸移动和结束事件
+                    document.addEventListener('touchmove', drag, { passive: false });
+                    document.addEventListener('touchend', stopDrag);
+                    document.addEventListener('touchcancel', stopDrag);
+                }
+                
+                // 设置拖拽状态
+                isDragging = true;
+                element.classList.add('dragging');
+                element.style.zIndex = '1000'; // 确保拖拽时在最上层
+            }
+            
+            function drag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                
+                let clientX, clientY;
+                if (e.type === 'mousemove') {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                } else if (e.type === 'touchmove') {
+                    const touch = e.touches[0];
+                    clientX = touch.clientX;
+                    clientY = touch.clientY;
+                }
+                
+                // 获取父容器的位置
+                const parentRect = popupContainer.getBoundingClientRect();
+                
+                // 计算新位置，考虑偏移和容器边界
+                let newLeft = clientX - parentRect.left - offsetX;
+                let newTop = clientY - parentRect.top - offsetY;
+                
+                // 限制在容器内
+                const elementWidth = element.offsetWidth;
+                const elementHeight = element.offsetHeight;
+                
+                newLeft = Math.max(0, Math.min(newLeft, parentRect.width - elementWidth));
+                newTop = Math.max(0, Math.min(newTop, parentRect.height - elementHeight));
+                
+                // 设置新位置
+                element.style.left = `${newLeft}px`;
+                element.style.top = `${newTop}px`;
+            }
+            
+            function stopDrag() {
+                if (!isDragging) return;
+                
+                // 重置拖拽状态
+                isDragging = false;
+                element.classList.remove('dragging');
+                element.style.zIndex = '10'; // 恢复正常层级
+                
+                // 移除事件监听器
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', stopDrag);
+                document.removeEventListener('mouseleave', stopDrag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('touchend', stopDrag);
+                document.removeEventListener('touchcancel', stopDrag);
+            }
+        }
+
+        // 创建彩色纸屑效果
+        function createConfetti() {
+            const confettiContainer = document.body;
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                
+                // 随机颜色
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // 随机位置
+                confetti.style.left = `${Math.random() * 100}vw`;
+                
+                // 随机大小
+                const size = Math.random() * 10 + 5;
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size}px`;
+                
+                // 随机动画延迟和持续时间
+                confetti.style.animationDelay = `${Math.random() * 5}s`;
+                confetti.style.animationDuration = `${Math.random() * 5 + 5}s`;
+                
+                confettiContainer.appendChild(confetti);
+                
+                // 动画结束后移除
+                setTimeout(() => {
+                    confetti.remove();
+                }, 10000);
+            }
+        }
+
+        // 生成爱心形状的点坐标 - 使用更简单直接的方法
+        function generateHeartPoints(centerX, centerY, size, count) {
+            const points = [];
+            
+            // 定义一个标准的爱心点阵模式
+            const heartPattern = [
+                { y: -12, count: 1, offset: 0 },   // 顶部
+                { y: -9, count: 2, offset: 2 },    // 第二行
+                { y: -6, count: 3, offset: 3 },    // 第三行
+                { y: -3, count: 4, offset: 4 },    // 第四行
+                { y: 0, count: 5, offset: 5 },     // 中间行
+                { y: 3, count: 4, offset: 4 },     // 第六行
+                { y: 6, count: 3, offset: 3 },     // 第七行
+                { y: 9, count: 2, offset: 2 },     // 第八行
+                { y: 12, count: 1, offset: 0 }     // 底部
+            ];
+            
+            // 计算模式中的总点数
+            const patternTotalPoints = heartPattern.reduce((sum, row) => sum + row.count, 0);
+            
+            // 根据弹窗数量调整模式
+            let adjustedPattern = [];
+            if (count <= patternTotalPoints) {
+                // 如果弹窗数量少于模式总点数，使用简化模式
+                const ratio = count / patternTotalPoints;
+                for (const row of heartPattern) {
+                    if (points.length >= count) break;
+                    const adjustedCount = Math.max(1, Math.round(row.count * ratio));
+                    adjustedPattern.push({...row, count: adjustedCount});
+                }
+            } else {
+                // 如果弹窗数量多于模式总点数，使用完整模式并添加额外点
+                adjustedPattern = [...heartPattern];
+            }
+            
+            // 第一阶段：按照调整后的模式生成点
+            for (const row of adjustedPattern) {
+                if (points.length >= count) break;
+                
+                // 计算当前行的y坐标
+                const y = centerY + row.y * size;
+                
+                // 计算当前行可以放置的点数量
+                const pointsInRow = Math.min(row.count, count - points.length);
+                
+                // 计算点之间的间距
+                const spacing = size * row.offset;
+                
+                // 计算起始x坐标（居中对齐）
+                const startX = centerX - (pointsInRow - 1) * spacing / 2;
+                
+                // 生成当前行的点
+                for (let i = 0; i < pointsInRow; i++) {
+                    const x = startX + i * spacing;
+                    points.push({ x, y });
+                    
+                    if (points.length >= count) break;
+                }
+            }
+            
+            // 如果还需要更多点，在爱心轮廓周围添加额外的点
+            while (points.length < count) {
+                // 使用爱心方程生成点
+                const t = Math.random() * Math.PI * 2;
+                const radius = 0.4 + Math.random() * 0.6; // 0.4-1.0的随机半径
+                
+                const x = 16 * Math.pow(Math.sin(t), 3) * radius;
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 
+                          2 * Math.cos(3 * t) - Math.cos(4 * t)) * radius;
+                
+                // 添加微小的随机偏移，确保点不重叠
+                const jitter = size * 0.3;
+                const jitterX = (Math.random() - 0.5) * jitter;
+                const jitterY = (Math.random() - 0.5) * jitter;
+                
+                points.push({
+                    x: centerX + x * size * 8 + jitterX,
+                    y: centerY + y * size * 8 + jitterY
+                });
+            }
+            
+            return points;
+        }
+        
+        // 移除ensureUniquePositions函数，使用更有效的ensurePointsSpacing函数
+        
+        // 确保所有点都在容器内
+        function ensurePointsInBounds(points, containerWidth, containerHeight, elementWidth, elementHeight) {
+            const safePoints = [];
+            const padding = 10; // 额外的内边距
+            
+            for (const point of points) {
+                // 计算安全的位置，确保弹窗不会超出容器
+                const safeX = Math.max(padding + elementWidth/2, 
+                                     Math.min(point.x, 
+                                             containerWidth - padding - elementWidth/2));
+                const safeY = Math.max(padding + elementHeight/2, 
+                                     Math.min(point.y, 
+                                             containerHeight - padding - elementHeight/2));
+                
+                safePoints.push({ x: safeX, y: safeY });
+            }
+            
+            return safePoints;
+        }
+        
+        // 确保点之间有足够的间距，避免重叠
+        function ensurePointsSpacing(points, minSpacing) {
+            // 简单的碰撞检测和分离算法
+            for (let i = 0; i < points.length; i++) {
+                for (let j = i + 1; j < points.length; j++) {
+                    const dx = points[j].x - points[i].x;
+                    const dy = points[j].y - points[i].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < minSpacing) {
+                        // 如果两点距离太近，稍微移动第二个点
+                        const angle = Math.atan2(dy, dx);
+                        const moveDistance = (minSpacing - distance) / 2;
+                        
+                        // 两个点都向相反方向移动，避免只移动一个点导致连锁反应
+                        points[i].x -= Math.cos(angle) * moveDistance;
+                        points[i].y -= Math.sin(angle) * moveDistance;
+                        points[j].x += Math.cos(angle) * moveDistance;
+                        points[j].y += Math.sin(angle) * moveDistance;
+                        
+                        // 重新检查当前点，确保没有新的碰撞
+                        j = i; // 重置j，重新检查当前i
+                    }
+                }
+            }
+        }
+
+        // 将弹窗排列成爱心形状
+        function formHeartShape() {
+            if (isHeartFormed) return;
+            
+            const popups = document.querySelectorAll('.popup');
+            if (popups.length === 0) return;
+            
+            // 获取容器尺寸
+            const containerRect = popupContainer.getBoundingClientRect();
+            const containerWidth = containerRect.width;
+            const containerHeight = containerRect.height;
+            const centerX = containerWidth / 2;
+            const centerY = containerHeight / 2;
+            
+            // 获取弹窗数量调整策略
+            let scale = 0.8; // 默认缩放比例
+            let heartSizeFactor = 1.0; // 爱心大小因子
+            let spacingFactor = 1.0; // 间距因子
+            
+            // 根据弹窗数量调整参数
+            if (popups.length <= 10) {
+                scale = 0.9; // 弹窗较少时，缩小比例小一些
+                heartSizeFactor = 1.5; // 爱心适当放大
+                spacingFactor = 1.3; // 间距适当增大
+            } else if (popups.length > 18) {
+                scale = 0.7; // 弹窗较多时，缩小比例大一些
+                heartSizeFactor = 0.9; // 爱心适当缩小
+                spacingFactor = 0.8; // 间距适当减小
+            }
+            
+            // 获取弹窗平均大小
+            let totalWidth = 0;
+            let totalHeight = 0;
+            popups.forEach(popup => {
+                totalWidth += popup.offsetWidth;
+                totalHeight += popup.offsetHeight;
+            });
+            const avgWidth = totalWidth / popups.length;
+            const avgHeight = totalHeight / popups.length;
+            
+            // 计算爱心大小 - 根据弹窗大小、数量和容器尺寸综合调整
+            const baseSize = Math.min(avgWidth, avgHeight) / 1.5; // 减小分母，增大基础大小
+            const containerFactor = Math.min(containerWidth, containerHeight) / 280; // 根据容器大小调整
+            const heartSize = baseSize * heartSizeFactor * containerFactor;
+            
+            // 生成爱心形状的点
+            let points = generateHeartPoints(centerX, centerY, heartSize, popups.length);
+            
+            // 确保所有点都在容器内
+            points = ensurePointsInBounds(points, containerWidth, containerHeight, avgWidth * scale, avgHeight * scale);
+            
+            // 确保点之间有足够间距，避免重叠
+            const minSpacing = Math.min(avgWidth, avgHeight) * scale * 0.6 * spacingFactor;
+            ensurePointsSpacing(points, minSpacing);
+            
+            // 移动弹窗到爱心位置
+            popups.forEach((popup, index) => {
+                // 获取目标位置
+                const targetX = points[index].x - (popup.offsetWidth * scale / 2);
+                const targetY = points[index].y - (popup.offsetHeight * scale / 2);
+                
+                // 添加动画类
+                popup.classList.add('forming-heart');
+                
+                // 设置初始缩放和位置
+                popup.style.transform = `scale(${scale * 0.8})`; // 初始更小
+                popup.style.opacity = '0.3'; // 初始更透明
+                
+                // 设置目标位置 - 使用更平滑的动画
+                setTimeout(() => {
+                    popup.style.left = `${targetX}px`;
+                    popup.style.top = `${targetY}px`;
+                    popup.style.transform = `scale(${scale})`;
+                    popup.style.opacity = '1'; // 完全显示
+                    
+                    // 添加心跳动画效果 - 更自然的随机效果
+                    if (Math.random() > 0.6) {
+                        setTimeout(() => {
+                            popup.style.transform = `scale(${scale * 1.3})`;
+                            setTimeout(() => {
+                                popup.style.transform = `scale(${scale})`;
+                            }, 200);
+                        }, 500 + index * 40);
+                    }
+                }, 50 + index * 20); // 错开动画时间，创造流动效果
+            });
+            
+            // 创建更多彩色纸屑效果
+            createConfetti();
+            
+            // 更新状态
+            isHeartFormed = true;
+            heartButton.classList.add('hidden');
+            
+            // 添加整体脉动效果
+            popupContainer.classList.add('animate-heart-beat');
+        }
+
+        // 显示弹窗
+        function showPopups() {
+            // 移除脉动效果
+            popupContainer.classList.remove('animate-heart-beat');
+            // 清空现有弹窗
+            popupContainer.innerHTML = '';
+            
+            // 重置状态
+            clickCount = 0;
+            activePopups = [];
+            isSpecialFormed = false;
+            savedPopupPositions = [];
+            updateClickCounter();
+            
+            // 获取容器尺寸
+            const containerWidth = popupContainer.offsetWidth;
+            const containerHeight = popupContainer.offsetHeight;
+            
+            // 随机选择15-20个赞美词语
+            const numberOfPopups = Math.floor(Math.random() * 6) + 15;
+            const shuffledWords = [...praiseWords].sort(() => 0.5 - Math.random());
+            let selectedWords = shuffledWords.slice(0, numberOfPopups);
+            
+            // 确保包含"迷人"弹窗
+            const hasCharming = selectedWords.some(word => word.word === '迷人');
+            if (!hasCharming) {
+                // 如果没有"迷人"，替换最后一个元素
+                const charmingWord = praiseWords.find(word => word.word === '迷人');
+                if (charmingWord) {
+                    selectedWords[selectedWords.length - 1] = charmingWord;
+                }
+            }
+            
+            // 创建并显示弹窗
+            selectedWords.forEach((word, index) => {
+                // 随机位置，但避免太靠近边缘
+                const x = Math.random() * (containerWidth - 100) + 20;
+                const y = Math.random() * (containerHeight - 100) + 20;
+                
+                // 创建弹窗
+                const popup = createPopup(word, x, y);
+                
+                // 为"迷人"弹窗添加特殊样式
+                if (word.word === '迷人') {
+                    popup.classList.add('ring-4', 'ring-yellow-300', 'animate-pulse');
+                }
+                
+                // 添加到容器
+                popupContainer.appendChild(popup);
+                
+                // 错开显示时间
+                popup.style.opacity = '0';
+                setTimeout(() => {
+                    popup.style.opacity = '1';
+                }, index * 100);
+            });
+            
+            // 显示彩色纸屑效果
+            createConfetti();
+            
+            // 切换按钮显示
+            launchButton.classList.add('hidden');
+            resetButton.classList.remove('hidden');
+        }
+
+        // 重置页面
+        function resetPage() {
+            // 移除脉动效果
+            popupContainer.classList.remove('animate-heart-beat');
+            // 移除所有弹窗
+            popupContainer.innerHTML = '';
+            
+            // 移除所有彩色纸屑
+            document.querySelectorAll('.confetti').forEach(confetti => {
+                confetti.remove();
+            });
+            
+            // 重置状态
+            clickCount = 0;
+            isHeartFormed = false;
+            activePopups = [];
+            updateClickCounter();
+            
+            // 切换按钮显示
+            launchButton.classList.remove('hidden');
+            resetButton.classList.add('hidden');
+            heartButton.classList.add('hidden');
+        }
+
+        // 添加事件监听器
+        launchButton.addEventListener('click', showPopups);
+        resetButton.addEventListener('click', resetPage);
+
+        // 响应式调整
+        window.addEventListener('resize', () => {
+            document.querySelectorAll('.popup').forEach(popup => {
+                const x = parseInt(popup.style.left);
+                const y = parseInt(popup.style.top);
+                const containerWidth = popupContainer.offsetWidth;
+                const containerHeight = popupContainer.offsetHeight;
+                
+                // 确保弹窗在容器内
+                if (x > containerWidth - 100) {
+                    popup.style.left = (containerWidth - 100) + 'px';
+                }
+                
+                if (y > containerHeight - 100) {
+                    popup.style.top = (containerHeight - 100) + 'px';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
